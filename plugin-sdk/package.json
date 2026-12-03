@@ -82,6 +82,9 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.9"
   },
+  "overrides": {
+    "vite": "8.2.4"
+  },
   "keywords": [
     "trek",
     "plugin",
