@@ -34,6 +34,7 @@
   },
   "comment:overrides": "Force a single React 19 across the workspace so the test renderer (@testing-library/react) and the app share one react-dom.",
   "overrides": {
+    "@hono/node-server": "2.1.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "fast-uri": "3.1.9",
