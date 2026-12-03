@@ -49,6 +49,7 @@
     "dompurify": "3.4.17",
     "hono": "4.13.16",
     "ip-address": "10.7.4",
+    "postcss-selector-parser": "6.1.5",
     "qs": "6.16.1",
     "source-map-js": "1.2.2",
     "ws": "8.23.0",
