@@ -23,9 +23,10 @@ permissions:
 #     package report as uncovered, and the dashboard would show a collapse
 #     that did not happen. (The preflight gates stop it transitively.)
 #   - Fork PRs don't receive secrets, so the scan job still skips itself when
-#     SONAR_ENABLED is off; s3-contract uses the published free MinIO community
-#     image and runs everywhere so the S3 contract stays reproducible without a
-#     license.
+#     SONAR_ENABLED is off. s3-contract runs the AIStor MinIO image, which
+#     needs the MINIO_LICENSE_KEY secret (the free community image was pulled
+#     from Docker Hub and quay.io); without that secret its steps skip and the
+#     job passes with a notice instead of failing on an image pull.
 #     Everything else runs on fork PRs so outside contributors still get the
 #     full test signal.
 #
@@ -231,22 +232,35 @@ jobs:
     name: S3 Driver Contract (MinIO)
     runs-on: ubuntu-latest
     needs: [plugin-facts, i18n-parity, server-quality, client-quality, plugin-sdk-quality]
-    # The published MinIO community image is license-free, so the contract job
-    # can run on every event and keep fork PRs on the same free S3 target.
+    # The MinIO community image is gone from Docker Hub and quay.io, so this
+    # runs the AIStor image (as upstream does), which needs a license. Fork PRs
+    # and Dependabot runs get no repo secrets: with MINIO_LICENSE_KEY empty,
+    # every step after the notice skips and the job passes. `secrets` isn't
+    # readable in a job-level `if`, hence the env + per-step guard.
+    env:
+      MINIO_LICENSE_KEY: ${{ secrets.MINIO_LICENSE_KEY }}
 
     steps:
+      - name: Skip without a MinIO license
+        if: env.MINIO_LICENSE_KEY == ''
+        run: echo "::notice title=S3 contract skipped::MINIO_LICENSE_KEY is not set; the S3 driver contract suite did not run."
+
       - uses: actions/checkout@v6
+        if: env.MINIO_LICENSE_KEY != ''
 
       - uses: actions/setup-node@v6
+        if: env.MINIO_LICENSE_KEY != ''
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
+        if: env.MINIO_LICENSE_KEY != ''
         run: npm ci
 
       - name: Ensure @swc/core's Linux binary for unplugin-swc
+        if: env.MINIO_LICENSE_KEY != ''
         # The lockfile was generated on Windows and omits @swc/core's Linux
         # optional native binary, so npm ci/install skips it on the runner.
         # Install the matching version explicitly so the server's SWC transform
@@ -256,22 +270,28 @@ jobs:
           npm install --no-save --legacy-peer-deps "@swc/core-linux-x64-gnu@$SWC_VERSION"
 
       - name: Build shared
+        if: env.MINIO_LICENSE_KEY != ''
         run: npm run build --workspace=shared
 
+      - name: Write MinIO license
+        if: env.MINIO_LICENSE_KEY != ''
+        run: printf '%s' "$MINIO_LICENSE_KEY" > minio-licence.key
+
       - name: Start MinIO
-        # `services:` can't pass the `server /data --console-address ...`
-        # command to the MinIO image, so it starts via docker run.
-        # 127.0.0.1 is load-bearing: aws-lite picks path-style only for
-        # IP/localhost hosts, which is all stock MinIO speaks.
+        if: env.MINIO_LICENSE_KEY != ''
+        # `services:` can't pass the `server /data --license ...` command to
+        # the AIStor image, so it starts via docker run. 127.0.0.1 is
+        # load-bearing: aws-lite picks path-style only for IP/localhost hosts,
+        # which is all stock MinIO/AIStor speaks.
         run: |
           docker run -d --name minio -p 127.0.0.1:9000:9000 \
+            -v "$PWD/minio-licence.key:/minio.license:ro" \
             -e MINIO_ROOT_USER=trekci -e MINIO_ROOT_PASSWORD=trekci-secret \
-            minio/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e \
-            server /data --console-address ":9001"
+            quay.io/minio/aistor/minio:RELEASE.2026-08-07T18-34-35Z server /data --license /minio.license
 
       - name: Wait for MinIO
-        # curl is available on the runner; poll until the published community
-        # MinIO image reaches /minio/health/live.
+        if: env.MINIO_LICENSE_KEY != ''
+        # curl was removed from the AIStor image — poll from the runner.
         run: |
           for i in $(seq 1 60); do
             curl -sf http://127.0.0.1:9000/minio/health/live && exit 0
@@ -282,6 +302,7 @@ jobs:
           exit 1
 
       - name: Run the S3 driver contract suite
+        if: env.MINIO_LICENSE_KEY != ''
         # No --coverage: the src/nest/storage/** 94/84/97/94 pin must keep
         # holding from hermetic tests alone. The suite's beforeAll creates
         # the trek-test bucket idempotently — no separate bucket-init step.
