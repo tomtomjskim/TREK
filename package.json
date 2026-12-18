@@ -46,7 +46,7 @@
     "shell-quote": "^1.11.0",
     "proxy-addr": "^2.0.8",
     "cross-spawn": "7.1.2",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "hono": "4.13.16",
     "ip-address": "10.7.4",
     "qs": "6.16.1",
