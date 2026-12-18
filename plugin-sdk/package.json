@@ -64,7 +64,7 @@
   ],
   "dependencies": {
     "@clack/prompts": "^1.7.0",
-    "semver": "^7.7.4",
+    "semver": "^7.8.6",
     "update-notifier": "^7.3.1"
   },
   "scripts": {
