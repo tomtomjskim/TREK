@@ -35,6 +35,9 @@
   "comment:overrides": "Force a single React 19 across the workspace so the test renderer (@testing-library/react) and the app share one react-dom.",
   "overrides": {
     "@hono/node-server": "2.1.6",
+    "@nestjs/swagger": {
+      "js-yaml": "5.4.1"
+    },
     "@vitest/mocker": {
       ".": "4.1.12",
       "@vitest/spy": "4.1.9"
