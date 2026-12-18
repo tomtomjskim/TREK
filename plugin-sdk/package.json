@@ -83,6 +83,10 @@
     "vitest": "^4.1.9"
   },
   "overrides": {
+    "@vitest/mocker": {
+      ".": "4.1.12",
+      "@vitest/spy": "4.1.11"
+    },
     "vite": "8.2.4",
     "source-map-js": "1.2.2"
   },
