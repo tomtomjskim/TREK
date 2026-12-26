@@ -46,7 +46,7 @@
     "shell-quote": "^1.11.0",
     "proxy-addr": "^2.0.8",
     "cross-spawn": "7.1.2",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "hono": "4.13.26",
     "ip-address": "10.7.4",
     "qs": "6.16.1",
@@ -54,7 +54,13 @@
     "semver@7": "^7.8.6",
     "source-map-js": "1.2.2",
     "ws": "8.23.0",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "@nestjs/swagger": {
+      "js-yaml": "5.4.1"
+    },
+    "unzipper": {
+      "fs-extra": "11.3.5"
+    }
   },
   "comment:optionalDependencies": "The lockfile is generated on glibc, so the musl builds the Alpine image needs never land in it on their own. Keep the @img/* pins on the same version as client's sharp — a mismatch nests the binary away from libvips and the image build dies in generate-icons.",
   "optionalDependencies": {
