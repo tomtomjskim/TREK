@@ -83,8 +83,12 @@
     "vitest": "^4.1.9"
   },
   "overrides": {
-    "vite": "8.2.4",
-    "source-map-js": "1.2.2"
+    "vite": "8.3.7",
+    "source-map-js": "1.2.2",
+    "@vitest/mocker": {
+      ".": "4.1.12",
+      "@vitest/spy": "4.1.11"
+    }
   },
   "keywords": [
     "trek",
